@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodJournal - Track Your Emotions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6d5dfc;
+            --primary-dark: #5b4ee4;
+            --secondary: #8f7df3;
+            --text: #333;
+            --text-light: #777;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .mood-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .mood-option {
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mood-option:hover {
+            transform: translateY(-3px);
+        }
+
+        .mood-option.selected {
+            border-color: var(--primary);
+            background-color: rgba(109, 93, 252, 0.1);
+        }
+
+        .mood-option i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .history-item {
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: rgba(109, 93, 252, 0.05);
+            border-radius: 0 8px 8px 0;
+            position: relative;
+        }
+
+        .delete-entry {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            color: var(--text-light);
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 5px;
+        }
+
+        .delete-entry:hover {
+            color: var(--danger);
+        }
+
+        .history-date {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .history-mood {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .history-content {
+            margin-top: 10px;
+        }
+
+        .analysis-result {
+            padding: 15px;
+            background-color: rgba(143, 125, 243, 0.1);
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(109, 93, 252, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--success);
+            color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.error {
+            background-color: var(--danger);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .stats-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 120px;
+            background: rgba(143, 125, 243, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .mood-color-happy { color: #4caf50; }
+        .mood-color-sad { color: #2196f3; }
+        .mood-color-anxious { color: #ff9800; }
+        .mood-color-angry { color: #f44336; }
+        .mood-color-tired { color: #9e9e9e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-book-open"></i> MoodJournal</h1>
+            <p>Track your emotions and gain insights into your mental well-being</p>
+        </header>
+
+        <div class="app">
+            <div class="left-column">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-edit"></i> New Entry</h2>
+                    <form id="mood-form">
+                        <div class="form-group">
+                            <label>How are you feeling today?</label>
+                            <div class="mood-options">
+                                <div class="mood-option" data-mood="happy">
+                                    <i class="fas fa-laugh"></i>
+                                    <div>Happy</div>
+                                </div>
+                                <div class="mood-option" data-mood="sad">
+                                    <i class="fas fa-sad-tear"></i>
+                                    <div>Sad</div>
+                                </div>
+                                <div class="mood-option" data-mood="anxious">
+                                    <i class="fas fa-flushed"></i>
+                                    <div>Anxious</div>
+                                </div>
+                                <div class="mood-option" data-mood="angry">
+                                    <i class="fas fa-angry"></i>
+                                    <div>Angry</div>
+                                </div>
+                                <div class="mood-option" data-mood="tired">
+                                    <i class="fas fa-tired"></i>
+                                    <div>Tired</div>
+                                </div>
+                            </div>
+                            <input type="hidden" id="mood-value" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="journal-entry">Journal Entry</label>
+                            <textarea id="journal-entry" placeholder="What's on your mind today?" required></textarea>
+                        </div>
+
+                        <button type="submit" id="save-entry">
+                            <i class="fas fa-save"></i> Save Entry
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-history"></i> Recent Entries</h2>
+                    <div id="history-container">
+                        <p><span class="loader"></span> Loading your entries...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-robot"></i> AI Analysis</h2>
+                    <p>Get insights about your mood patterns with our analysis feature</p>
+                    
+                    <div class="form-group">
+                        <label>Select time range for analysis:</label>
+                        <select id="analysis-range">
+                            <option value="7">Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                    
+                    <button id="analyze-button">
+                        <i class="fas fa-chart-line"></i> Analyze Mood Patterns
+                    </button>
+
+                    <div id="analysis-result" class="analysis-result">
+                        <p>Your analysis will appear here after you have entries to analyze.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-chart-pie"></i> Mood Statistics</h2>
+                    <div id="mood-stats">
+                        <p>Your mood statistics will be visualized here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>MoodJournal &copy; 2023 | Track your emotions and improve your mental well-being</p>
+        </footer>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> <span id="notification-text"></span>
+    </div>
+
+    <script>
+        // Data storage using localStorage
+        const STORAGE_KEY = 'moodJournalEntries';
+        
+        // DOM Elements
+        const moodForm = document.getElementById('mood-form');
+        const moodOptions = document.querySelectorAll('.mood-option');
+        const moodValue = document.getElementById('mood-value');
+        const journalEntry = document.getElementById('journal-entry');
+        const historyContainer = document.getElementById('history-container');
+        const analyzeButton = document.getElementById('analyze-button');
+        const analysisResult = document.getElementById('analysis-result');
+        const moodStats = document.getElementById('mood-stats');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notification-text');
+
+        // Mood option selection
+        moodOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                // Remove selected class from all options
+                moodOptions.forEach(opt => opt.classList.remove('selected'));
+                
+                // Add selected class to clicked option
+                option.classList.add('selected');
+                
+                // Set the hidden input value
+                moodValue.value = option.getAttribute('data-mood');
+            });
+        });
+
+        // Form submission
+        moodForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!moodValue.value) {
+                showNotification('Please select a mood', 'error');
+                return;
+            }
+            
+            const entry = {
+                id: Date.now(), // Use timestamp as ID
+                mood: moodValue.value,
+                content: journalEntry.value,
+                date: new Date().toISOString()
+            };
+            
+            try {
+                // Show loading state
+                const saveButton = document.getElementById('save-entry');
+                const originalText = saveButton.innerHTML;
+                saveButton.innerHTML = '<span class="loader"></span> Saving...';
+                saveButton.disabled = true;
+                
+                // Save entry to localStorage
+                saveEntry(entry);
+                showNotification('Entry saved successfully!');
+                
+                // Reset form
+                moodForm.reset();
+                moodOptions.forEach(opt => opt.classList.remove('selected'));
+                
+                // Refresh history and stats
+                loadHistory();
+                updateMoodStats();
+                
+                // Restore button
+                saveButton.innerHTML = originalText;
+                saveButton.disabled = false;
+            } catch (error) {
+                showNotification('Failed to save entry: ' + error.message, 'error');
+                const saveButton = document.getElementById('save-entry');
+                saveButton.innerHTML = '<i class="fas fa-save"></i> Save Entry';
+                saveButton.disabled = false;
+            }
+        });
+
+        // Save entry to localStorage
+        function saveEntry(entry) {
+            const entries = getEntries();
+            entries.push(entry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        }
+
+        // Get all entries from localStorage
+        function getEntries() {
+            const entriesJSON = localStorage.getItem(STORAGE_KEY);
+            return entriesJSON ? JSON.parse(entriesJSON) : [];
+        }
+
+        // Load history from localStorage
+        function loadHistory() {
+            try {
+                const entries = getEntries();
+                
+                historyContainer.innerHTML = '';
+                
+                if (entries.length === 0) {
+                    historyContainer.innerHTML = '<p>No entries yet. Start by adding your first entry!</p>';
+                    return;
+                }
+                
+                // Show latest entries first
+                entries.reverse().forEach(entry => {
+                    const entryEl = document.createElement('div');
+                    entryEl.className = 'history-item';
+                    entryEl.id = `entry-${entry.id}`;
+                    
+                    const date = new Date(entry.date).toLocaleDateString('en-US', {
+                        weekday: 'short',
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    
+                    entryEl.innerHTML = `
+                        <button class="delete-entry" data-id="${entry.id}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="history-date">${date}</div>
+                        <div class="history-mood">${capitalizeFirstLetter(entry.mood)}</div>
+                        <div class="history-content">${entry.content}</div>
+                    `;
+                    
+                    historyContainer.appendChild(entryEl);
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-entry').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.currentTarget.getAttribute('data-id');
+                        deleteEntry(id);
+                    });
+                });
+            } catch (error) {
+                console.error('Error loading history:', error);
+                historyContainer.innerHTML = `<p>Error loading entries: ${error.message}</p>`;
+            }
+        }
+
+        // Delete an entry
+        function deleteEntry(id) {
+            if (!confirm('Are you sure you want to delete this entry?')) {
+                return;
+            }
+            
+            try {
+                const entries = getEntries();
+                const filteredEntries = entries.filter(entry => entry.id != id);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(filteredEntries));
+                
+                // Remove from UI
+                document.getElementById(`entry-${id}`).remove();
+                showNotification('Entry deleted successfully!');
+                
+                // Update stats
+                updateMoodStats();
+                
+                // Check if no entries left
+                if (document.querySelectorAll('.history-item').length === 0) {
+                    historyContainer.innerHTML = '<p>No entries yet. Start by adding your first entry!</p>';
+                }
+            } catch (error) {
+                showNotification('Failed to delete entry: ' + error.message, 'error');
+            }
+        }
+
+        // Update mood statistics
+        function updateMoodStats() {
+            const entries = getEntries();
+            
+            if (entries.length === 0) {
+                moodStats.innerHTML = '<p>Your mood statistics will be visualized here.</p>';
+                return;
+            }
+            
+            // Count moods
+            const moodCounts = {
+                happy: 0,
+                sad: 0,
+                anxious: 0,
+                angry: 0,
+                tired: 0
+            };
+            
+            entries.forEach(entry => {
+                if (moodCounts.hasOwnProperty(entry.mood)) {
+                    moodCounts[entry.mood]++;
+                }
+            });
+            
+            // Calculate percentages
+            const total = entries.length;
+            const moodPercentages = {};
+            for (const mood in moodCounts) {
+                moodPercentages[mood] = Math.round((moodCounts[mood] / total) * 100);
+            }
+            
+            // Find most common mood
+            let mostCommonMood = '';
+            let highestCount = 0;
+            for (const mood in moodCounts) {
+                if (moodCounts[mood] > highestCount) {
+                    highestCount = moodCounts[mood];
+                    mostCommonMood = mood;
+                }
+            }
+            
+            // Create stats HTML
+            moodStats.innerHTML = `
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-value">${total}</div>
+                        <div class="stat-label">Total Entries</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value mood-color-${mostCommonMood}">${capitalizeFirstLetter(mostCommonMood)}</div>
+                        <div class="stat-label">Most Common Mood</div>
+                    </div>
+                </div>
+                <h3 style="margin-top: 20px;">Mood Distribution</h3>
+                <p>Happy: ${moodPercentages.happy}%</p>
+                <p>Sad: ${moodPercentages.sad}%</p>
+                <p>Anxious: ${moodPercentages.anxious}%</p>
+                <p>Angry: ${moodPercentages.angry}%</p>
+                <p>Tired: ${moodPercentages.tired}%</p>
+            `;
+        }
+
+        // Analyze button click
+        analyzeButton.addEventListener('click', function() {
+            try {
+                // Show loading state
+                analyzeButton.disabled = true;
+                const originalText = analyzeButton.innerHTML;
+                analyzeButton.innerHTML = '<span class="loader"></span> Analyzing...';
+                
+                const entries = getEntries();
+                const range = parseInt(document.getElementById('analysis-range').value);
+                
+                if (entries.length === 0) {
+                    analysisResult.innerHTML = '<p>No entries to analyze. Add some entries first.</p>';
+                    analyzeButton.innerHTML = originalText;
+                    analyzeButton.disabled = false;
+                    return;
+                }
+                
+                // Filter entries by selected range
+                const now = new Date();
+                const filteredEntries = entries.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    const diffTime = Math.abs(now - entryDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    return diffDays <= range;
+                });
+                
+                if (filteredEntries.length === 0) {
+                    analysisResult.innerHTML = `<p>No entries found in the selected time range (last ${range} days).</p>`;
+                    analyzeButton.innerHTML = originalText;
+                    analyzeButton.disabled = false;
+                    return;
+                }
+                
+                // Show loading state
+                analysisResult.innerHTML = '<p><span class="loader"></span> Analyzing your mood patterns...</p>';
+                
+                // Simulate analysis with a timeout to make it feel more realistic
+                setTimeout(() => {
+                    // Perform analysis
+                    const analysis = performAnalysis(filteredEntries);
+                    
+                    // Display analysis
+                    analysisResult.innerHTML = `
+                        <p><strong>Summary:</strong> ${analysis.summary}</p>
+                        <p><strong>Insights:</strong></p>
+                        <ul>
+                            ${analysis.insights.map(insight => `<li>${insight}</li>`).join('')}
+                        </ul>
+                        <p><strong>Recommendation:</strong> ${analysis.recommendation}</p>
+                    `;
+                    
+                    analyzeButton.innerHTML = originalText;
+                    analyzeButton.disabled = false;
+                }, 1500);
+            } catch (error) {
+                console.error('Analysis error:', error);
+                analysisResult.innerHTML = `<p>Error performing analysis: ${error.message}</p>`;
+                analyzeButton.innerHTML = '<i class="fas fa-chart-line"></i> Analyze Mood Patterns';
+                analyzeButton.disabled = false;
+            }
+        });
+
+        // Perform analysis on entries
+        function performAnalysis(entries) {
+            // Count moods
+            const moodCounts = {
+                happy: 0,
+                sad: 0,
+                anxious: 0,
+                angry: 0,
+                tired: 0
+            };
+            
+            entries.forEach(entry => {
+                if (moodCounts.hasOwnProperty(entry.mood)) {
+                    moodCounts[entry.mood]++;
+                }
+            });
+            
+            // Find most common mood
+            let mostCommonMood = '';
+            let highestCount = 0;
+            for (const mood in moodCounts) {
+                if (moodCounts[mood] > highestCount) {
+                    highestCount = moodCounts[mood];
+                    mostCommonMood = mood;
+                }
+            }
+            
+            // Calculate percentages
+            const total = entries.length;
+            const moodPercentages = {};
+            for (const mood in moodCounts) {
+                moodPercentages[mood] = Math.round((moodCounts[mood] / total) * 100);
+            }
+            
+            // Generate insights based on data
+            const insights = [];
+            
+            if (moodPercentages.happy >= 50) {
+                insights.push("You've been feeling happy most of the time. Keep doing what makes you feel good!");
+            }
+            
+            if (moodPercentages.sad >= 30) {
+                insights.push("You've had some sad days recently. Consider activities that usually lift your mood.");
+            }
+            
+            if (moodPercentages.anxious >= 25) {
+                insights.push("Anxiety has been present for you. Mindfulness exercises might help manage these feelings.");
+            }
+            
+            if (moodPercentages.angry >= 20) {
+                insights.push("You've experienced anger multiple times. Identifying triggers could be helpful.");
+            }
+            
+            if (moodPercentages.tired >= 40) {
+                insights.push("You've reported feeling tired frequently. Consider evaluating your sleep habits and stress levels.");
+            }
+            
+            if (insights.length === 0) {
+                insights.push("Your mood patterns are varied. Continue tracking to identify more specific patterns.");
+            }
+            
+            // Generate recommendation based on analysis
+            let recommendation;
+            if (moodPercentages.happy >= 60) {
+                recommendation = "You're in a positive trend. Consider documenting what's contributing to your happiness so you can maintain it.";
+            } else if (moodPercentages.sad + moodPercentages.anxious + moodPercentages.angry >= 50) {
+                recommendation = "You're experiencing more challenging emotions. Consider talking to someone you trust or trying relaxation techniques.";
+            } else {
+                recommendation = "Your emotions are balanced. Continue tracking to maintain awareness of your mental well-being.";
+            }
+            
+            return {
+                summary: `Based on ${total} entries from the selected time period, your most common mood was ${mostCommonMood}.`,
+                insights: insights,
+                recommendation: recommendation
+            };
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            notificationText.textContent = message;
+            notification.className = 'notification';
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Capitalize first letter
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
+            updateMoodStats();
+        });
+    </script>
+</body>
+</html>
